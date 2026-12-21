@@ -1,0 +1,44 @@
+name: Build and release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      technitium_version:
+        description: "Technitium Docker image tag to build against"
+        default: "latest"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      TECHNITIUM_VERSION: ${{ inputs.technitium_version || 'latest' }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Get Technitium DLLs from the official image
+        run: |
+          docker pull technitium/dns-server:$TECHNITIUM_VERSION
+          docker create --name dns technitium/dns-server:$TECHNITIUM_VERSION
+          echo "BUILT_AGAINST=$(docker inspect technitium/dns-server:$TECHNITIUM_VERSION --format '{{ index .Config.Labels "org.opencontainers.image.version" }}')" >> $GITHUB_ENV
+
+      - name: Build
+        run: bash build.sh dns
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: UpstreamBlockPage
+          path: UpstreamBlockPage.zip
+
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" UpstreamBlockPage.zip \
+            --title "$GITHUB_REF_NAME" \
+            --notes "Built against Technitium DNS Server ${BUILT_AGAINST:-$TECHNITIUM_VERSION}. Install it under Apps → Install in the web console."
