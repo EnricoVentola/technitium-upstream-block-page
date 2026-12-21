@@ -59,4 +59,48 @@ namespace UpstreamBlockPage
             if (request.DnssecOk || request.OPCODE != DnsOpcode.StandardQuery || request.Question.Count != 1)
                 return Task.FromResult(response);
 
-            // Quad9 signals a block with NX
+            // Quad9 signals a block with NXDOMAIN and an empty authority section.
+            // A genuine NXDOMAIN carries the zone's SOA record in the authority section.
+            if (response.RCODE != DnsResponseCode.NxDomain || response.Authority.Count != 0)
+                return Task.FromResult(response);
+
+            // Local blocks already go to the block page; local zones are never rewritten.
+            if (response.AuthoritativeAnswer ||
+                (response.Tag is DnsServerResponseType tag && (tag == DnsServerResponseType.Blocked || tag == DnsServerResponseType.Authoritative)))
+                return Task.FromResult(response);
+
+            DnsQuestionRecord question = request.Question[0];
+            if (question.Class != DnsClass.IN)
+                return Task.FromResult(response);
+
+            // Answer for the last name in any CNAME chain.
+            string name = question.Name;
+            List<DnsResourceRecord> answer = new List<DnsResourceRecord>(response.Answer);
+            foreach (DnsResourceRecord record in response.Answer)
+            {
+                if (record.RDATA is DnsCNAMERecordData cname)
+                    name = cname.Domain;
+            }
+
+            // A and AAAA get the block page address. Other types get an empty NOERROR,
+            // so the client still tries A and AAAA instead of treating the name as missing.
+            foreach (IPAddress ip in s.Addresses)
+            {
+                if ((question.Type == DnsResourceRecordType.A) && (ip.AddressFamily == AddressFamily.InterNetwork))
+                    answer.Add(new DnsResourceRecord(name, DnsResourceRecordType.A, DnsClass.IN, s.Ttl, new DnsARecordData(ip)));
+                else if ((question.Type == DnsResourceRecordType.AAAA) && (ip.AddressFamily == AddressFamily.InterNetworkV6))
+                    answer.Add(new DnsResourceRecord(name, DnsResourceRecordType.AAAA, DnsClass.IN, s.Ttl, new DnsAAAARecordData(ip)));
+            }
+
+            // The answer is marked authoritative so that DNS Rebinding Protection,
+            // which skips authoritative answers, does not strip a private block page IP.
+            return Task.FromResult(new DnsDatagram(response.Identifier, true, response.OPCODE, true, false, response.RecursionDesired, true, false, response.CheckingDisabled, DnsResponseCode.NoError, response.Question, answer, null, response.Additional) { Tag = DnsServerResponseType.UpstreamBlocked });
+        }
+
+        public void Dispose()
+        { }
+
+        public string Description
+        { get { return "Sends domains blocked by an upstream resolver such as Quad9 to the block page, instead of returning NXDOMAIN."; } }
+    }
+}
