@@ -36,7 +36,15 @@ It leaves these alone:
 - An upstream that signals blocks this way. Quad9's filtered service (`9.9.9.9`) does.
 - Docker, to build. You don't need the .NET SDK installed locally.
 
+## Download
+
+Get `UpstreamBlockPage.zip` from the [latest release](https://github.com/EnricoVentola/technitium-upstream-block-page/releases/latest), then follow [Install](#install). The release notes say which Technitium version it was built against.
+
+If the release doesn't work with your Technitium version, build it yourself as shown next.
+
 ## Build
+
+Only needed if you don't use a release.
 
 The app compiles against the DLLs inside your running Technitium container, so it always matches your server version.
 
@@ -51,7 +59,7 @@ This produces `UpstreamBlockPage.zip`.
 ## Install
 
 1. In the Technitium web console, open **Apps** and choose **Install**.
-2. Name it `Upstream Block Page`, select `UpstreamBlockPage.zip` and install it.
+2. Name it `Upstream Block Page`, select `UpstreamBlockPage.zip` (from a release or your own build) and install it.
 3. Open the app's **Config** and add the IP your block page is served on:
 
 ```json
