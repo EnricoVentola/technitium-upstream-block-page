@@ -41,7 +41,7 @@ It leaves these alone:
 The app compiles against the DLLs inside your running Technitium container, so it always matches your server version.
 
 ```bash
-git clone https://github.com/<you>/technitium-upstream-block-page.git
+git clone https://github.com/EnricoVentola/technitium-upstream-block-page.git
 cd technitium-upstream-block-page
 ./build.sh          # or ./build.sh <container-name> if yours isn't called "dns"
 ```
