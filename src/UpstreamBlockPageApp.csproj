@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>annotations</Nullable>
+    <AssemblyName>UpstreamBlockPageApp</AssemblyName>
+    <RootNamespace>UpstreamBlockPage</RootNamespace>
+    <Version>1.1</Version>
+    <Description>Sends domains blocked by an upstream resolver such as Quad9 to the block page.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="DnsServerCore.ApplicationCommon" HintPath="../lib/DnsServerCore.ApplicationCommon.dll" Private="false" />
+    <Reference Include="TechnitiumLibrary" HintPath="../lib/TechnitiumLibrary.dll" Private="false" />
+    <Reference Include="TechnitiumLibrary.Net" HintPath="../lib/TechnitiumLibrary.Net.dll" Private="false" />
+    <None Update="dnsApp.config" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>
