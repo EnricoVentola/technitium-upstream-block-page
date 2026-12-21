@@ -5,6 +5,7 @@
     <AssemblyName>UpstreamBlockPageApp</AssemblyName>
     <RootNamespace>UpstreamBlockPage</RootNamespace>
     <Version>1.1</Version>
+    <EnableSourceControlManagerQueries>false</EnableSourceControlManagerQueries>
     <Description>Sends domains blocked by an upstream resolver such as Quad9 to the block page.</Description>
   </PropertyGroup>
   <ItemGroup>
