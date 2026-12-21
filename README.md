@@ -114,6 +114,6 @@ Open **Apps** in the web console and uninstall **Upstream Block Page**. Upstream
 
 ## Licence
 
-GPL-3.0, the same as Technitium DNS Server. See [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE).
 
 This is an independent project and isn't affiliated with Technitium or Quad9.
